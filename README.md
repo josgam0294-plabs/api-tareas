@@ -65,13 +65,7 @@ requirements.txt       dependencias de la aplicación, con versión fija
 requirements-dev.txt   dependencias para desarrollar y probar
 ```
 
-## Parte 3 
-
-V3.12-slim
-IMAGE                                                                          ID             DISK USAGE   CONTENT SIZE   EXTRA
-ghcr.io/josgam0294-plabs/api-tareas:7acde46b6ddb32d101680f28c3412ee5324e3145   3806e162aea4        188MB         45.5MB        
-
-
+## Laboratorio de empaquetado y despliegue
 
 ### Docker Ignore
 .git = Evitar incluir configuraciones de git en el paquete
@@ -88,3 +82,29 @@ reportes = No es necesario para construir la imagen en Docker
 tests = No es necesario para construir la imagen en Docker
 docs = No es necesario para construir la imagen en Docker
 .env = En caso de haber nombrado venv al ambiente virtual mismo principio del .venv
+
+### Comparación tamaño de imagenes
+
+V3.12-slim
+IMAGE                                                                          ID             DISK USAGE   CONTENT SIZE   EXTRA
+ghcr.io/josgam0294-plabs/api-tareas:7acde46b6ddb32d101680f28c3412ee5324e3145   3806e162aea4        188MB         45.5MB        
+
+V3.12
+IMAGE                                                                          ID             DISK USAGE CONTENT SIZE   EXTRA
+ghcr.io/josgam0294-plabs/api-tareas:89d4b4445535dadef86529ec8e7aa6996da06ba7   acb0e3e4ad91       1.61GB        414MB
+
+#### Elección
+Considerando la funcionalidad de la aplicación y la exposición a un públcio con conocimiento técnico, es preferible utilizar la versión slim. Lo cual aparte de brindar el beneficio de una imagen más pequeña trae ventajas de seguridad al reducir el riesgo en caso de un possible ataque exitoso, ya que brinda al atacante menos paquetes para explotar vulnerabilidades.
+
+### Despliegue y rollback
+
+#### ¿Cómo saber de qué commit salió una imagen?
+
+Se configura la variable de Github actions: GITHUB_SHA, en el segmento de compilar (build) dentro del pipeline, lo cual asignará el SHA del commit al tag de la imagen en GHCR, esta configuración permite rastrear el commit que generó la versión actual.
+
+#### ¿Cuándo conviene el rollback y cómo se lanza?
+
+Se ejecuta en caso de que se intente publicar una versión con problemas o bugs, permitiendo regresar a una versión estable previa.
+
+El rollback se puede ejecutar a través de la interfaz de github, en el segmento de Actions > Workflows > Rollback. Después presionar el botón verde en la esquina superior derecha. 
+O ejecutar ```gh workflow run rollback.yml``` 
